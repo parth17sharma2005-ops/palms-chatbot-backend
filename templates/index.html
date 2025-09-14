@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>onpalms.com – Warehouse Management Simplified</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: #FAFBFC;
+            margin: 0;
+            padding: 0;
+            color: #1E1E1E;
+        }
+        header {
+            background: #2F5D50;
+            color: #fff;
+            padding: 32px 0;
+            text-align: center;
+        }
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            padding: 32px;
+            border: 1px solid #D9DEE2;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        h2 {
+            color: #2F5D50;
+        }
+        p, li {
+            font-size: 1.2rem;
+            color: #1E1E1E;
+        }
+        a {
+            color: #3A80BA;
+        }
+        /* Chatbot widget styles */
+        #chatbot-widget {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 420px;
+            max-width: 98vw;
+            max-height: 700px;
+            height: 700px;
+            background: #FAFBFC;
+            border-radius: 18px 18px 8px 8px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            border: 1px solid #D9DEE2;
+            display: flex;
+            flex-direction: column;
+            z-index: 9999;
+            transition: all 0.35s cubic-bezier(.4,2,.3,1);
+        }
+        #chatbot-header {
+            background: #2F5D50;
+            color: #fff;
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 1.15rem;
+            border-radius: 18px 18px 0 0;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+        #chatbot-title {
+            flex: 1;
+            text-align: left;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        #chatbot-minimize-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 12px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            position: absolute;
+            right: 20px;
+            top: 16px;
+        }
+        #chatbot-minimize-btn svg {
+            width: 28px;
+            height: 28px;
+        }
+        #chatbot-body {
+            flex: 1;
+            padding: 20px 18px 80px 18px;
+            background: #FAFBFC;
+            overflow-y: auto;
+            font-size: 1rem;
+            color: #1E1E1E;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+        .chat-message {
+            width: fit-content;
+            max-width: 75%;
+            min-width: 32px;
+            padding: 8px 14px;           /* Reduced padding */
+            border-radius: 14px;         /* Slightly smaller radius */
+            margin-bottom: 6px;          /* Less vertical space */
+            word-break: break-word;
+            font-size: 1rem;             /* Slightly smaller font */
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            background: #F2F4F6;
+            color: #1E1E1E;
+            display: block;
+            clear: both;
+            position: relative;
+            transition: width 0.2s;
+        }
+        .chat-message.user {
+            background: #F2F4F6;
+            color: #1E1E1E;
+            align-self: flex-end;
+            margin-left: auto;
+            margin-right: 0;
+            text-align: left;
+        }
+        .chat-message.bot {
+            background: #2F5D50;
+            color: #fff;
+            align-self: flex-start;
+            margin-right: auto;
+            margin-left: 0;
+            text-align: left;
+        }
+        .chat-message.typing {
+            background: #2F5D50;
+            color: #fff;
+            align-self: flex-start;
+            border-radius: 18px;
+            min-width: 48px;
+            width: fit-content;
+            padding: 12px 18px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .typing-dots {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 4px;
+            width: auto;
+            height: 10px;
+        }
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #D9DEE2;
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: wave 1.2s infinite;
+            margin: 0;
+            display: inline-block;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.7;}
+            30% { transform: translateY(-6px); opacity: 1;}
+        }
+        #chatbot-input-area {
+            position: relative;
+            left: 50%;
+            bottom: 16px; /* was 18px, now 2px lower */
+            transform: translateX(-50%);
+            width: 90%;
+            min-width: 220px;
+            max-width: 420px;
+            box-sizing: border-box;
+            padding: 8px 12px;
+            z-index: 10;
+            background: #F2F4F6;
+            border-radius: 12px;
+            display: block;
+        }
+        #chatbot-input {
+            border: 2px solid #D9DEE2;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 1.15rem;
+            background: #fff;
+            color: #1E1E1E;
+            width: calc(100% - 58px);
+            margin-right: 0;
+            box-sizing: border-box;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        #chatbot-send {
+            position: absolute;
+            right: 20px;
+            top: 4px;
+            background: #3A80BA;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            line-height: 1;
+            padding: 0;
+        }
+        #chatbot-send img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+        #chatbot-widget.minimized {
+            height: 64px !important;
+            max-height: 64px !important;
+            width: 64px !important;
+            min-width: 0 !important;
+            border-radius: 50%;
+            background: #2F5D50;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #chatbot-header, #chatbot-body, #chatbot-input-area {
+            display: block;
+        }
+        #chatbot-widget.minimized #chatbot-header {
+            background: none;
+            padding: 0;
+            border-radius: 50%;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        #chatbot-widget.minimized #chatbot-title,
+        #chatbot-widget.minimized #chatbot-minimize-btn {
+            display: none;
+        }
+        #chatbot-widget.minimized #chatbot-header #chat-icon-svg {
+            display: inline;
+        }
+        #chatbot-widget.minimized #chatbot-body,
+        #chatbot-widget.minimized #chatbot-input-area {
+            display: none !important;
+        }
+        #chat-icon-svg {
+            width: 40px;
+            height: 40px;
+            display: none;
+            cursor: pointer;
+        }
+        /* Popup for demo input */
+        #demo-popup {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3A80BA;
+            color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+            padding: 22px 28px 18px 28px;
+            z-index: 10000;
+            min-width: 280px;
+            max-width: 90%;
+            display: none; /* Initially hidden */
+            flex-direction: column;
+            gap: 12px;
+            align-items: center; /* Center children horizontally */
+            animation: popupIn 0.3s;
+        }
+        @keyframes popupIn {
+            from { opacity: 0; transform: translateX(-50%) scale(0.95);}
+            to { opacity: 1; transform: translateX(-50%) scale(1);}
+        }
+        #demo-popup label {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: #fff;
+            font-weight: 600;
+            align-self: center; /* Center label */
+        }
+        #demo-popup input {
+            border: 1px solid #D9DEE2;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            width: 90%;
+            background: #F2F4F6;
+            color: #1E1E1E;
+            text-align: center; /* Center text in input */
+            align-self: center; /* Center input */
+        }
+        #demo-popup button {
+            background: #2F5D50;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 0;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 4px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
+            width: 90%;
+            align-self: center; /* Center button */
+        }
+        #demo-popup button:hover {
+            background: #3A80BA;
+        }
+        /* Button group styles */
+        .button-group {
+            margin: 32px 0;
+            text-align: center;
+        }
+        .button-group button {
+            background: #3A80BA; /* Tech Blue accent color */
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-size: 1rem; /* Match chatbot output size */
+            font-weight: normal; /* Remove bold */
+            margin: 0 8px 8px 0;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: background 0.2s;
+        }
+        .button-group button:hover {
+            background: #2F5D50; /* Forest Tech Green for hover */
+        }
+        #chatbot-widget.animating {
+            box-shadow: 0 16px 48px rgba(0,0,0,0.32);
+            transform: scale(1.04);
+        }
+        .chat-message ul {
+            margin: 8px 0 8px 18px;
+            padding: 0;
+            font-size: 1rem;
+            color: inherit;
+            font-family: inherit;
+            list-style-type: disc;
+        }
+        .chat-message li {
+            margin-bottom: 4px;
+            font-size: 1rem;
+            color: inherit;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>PALMS™ Warehouse Management</h1>
+        <p>Smart, simple, and scalable warehouse solutions for modern businesses.</p>
+    </header>
+    <main>
+        <h2>Why Choose PALMS™?</h2>
+        <ul>
+            <li>Real-time inventory visibility</li>
+            <li>Fast order fulfillment</li>
+            <li>Easy integrations</li>
+            <li>Proven results for clients</li>
+        </ul>
+        <p>
+            <a href="https://www.onpalms.com/wms/" target="_blank">Learn more about PALMS™ WMS</a>
+        </p>
+        <!-- Button group for navigation -->
+        <div class="button-group">
+            <button onclick="window.location.href='/clients'">Clients</button>
+            <button onclick="window.location.href='/features'">Features</button>
+            <button onclick="window.location.href='/products'">Products</button>
+            <button onclick="window.location.href='/pricing'">Pricing</button>
+            <button onclick="window.location.href='/locations'">Locations</button>
+        </div>
+    </main>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot-widget" class="minimized">
+        <div id="chatbot-header">
+            <span id="chatbot-title">PALMS Assistant</span>
+            <button id="chatbot-minimize-btn" title="Minimize">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                    <rect x="4" y="9" width="12" height="2" rx="1" fill="currentColor"/>
+                </svg>
+            </button>
+            <!-- Chat icon SVG for minimized state -->
+            <img id="chat-icon-img" src="{{ url_for('static', filename='onpalms_logo.png') }}" alt="PALMS Logo" style="width:40px;height:40px;display:none;cursor:pointer;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,0.12);background:#fff;" />
+        </div>
+        <div id="chatbot-body" style="display:none;">
+            <!-- Messages will appear here -->
+        </div>
+        <form id="chatbot-input-area" style="display:none;">
+            <input type="text" id="chatbot-input" placeholder="Ask about PALMS™..." autocomplete="off" />
+            <button type="submit" id="chatbot-send" style="font-size:1.5rem; width:48px; height:48px; display:flex; align-items:center; justify-content:center; background:#3A80BA; color:#fff; border:none; border-radius:8px; margin-left:8px; cursor:pointer;">➤</button>
+            <!-- Demo popup -->
+            <div id="demo-popup">
+                <label for="demo-name">Name</label>
+                <input type="text" id="demo-name" placeholder="Name" />
+                <label for="demo-email">Email</label>
+                <input type="email" id="demo-email" placeholder="Business Email" />
+                <button id="demo-submit">Request Demo</button>
+            </div>
+            <div id="chatbot-disclaimer" style="margin-top:12px; padding:8px 0 0 0; font-size:0.95rem; color:#6E7B85; text-align:center; background:#F2F4F6; border:none; pointer-events:none; user-select:none;">Disclaimer: This chatbot provides information for general purposes only and does not constitute professional advice.</div>
+        </form>
+    </div>
+
+    <script>
+        // Widget minimize/maximize logic
+        const widget = document.getElementById('chatbot-widget');
+        const header = document.getElementById('chatbot-header');
+        const body = document.getElementById('chatbot-body');
+        const inputArea = document.getElementById('chatbot-input-area');
+        const minimizeBtn = document.getElementById('chatbot-minimize-btn');
+        const chatIconImg = document.getElementById('chat-icon-img');
+        const demoPopup = document.getElementById('demo-popup');
+        const demoSubmit = document.getElementById('demo-submit');
+
+        function setMinimized(minimized) {
+            widget.classList.add('animating');
+            setTimeout(() => widget.classList.remove('animating'), 350); // Remove after animation
+
+            if (minimized) {
+                widget.classList.add('minimized');
+                body.style.display = 'none';
+                inputArea.style.display = 'none';
+                chatIconImg.style.display = 'inline';
+                // Always hide demo popup when minimizing
+                hideDemoPopup();
+            } else {
+                widget.classList.remove('minimized');
+                body.style.display = '';
+                inputArea.style.display = '';
+                chatIconImg.style.display = 'none';
+            }
+        }
+
+        let minimized = true;
+        setMinimized(minimized);
+
+        // Only minimize when clicking the minimize button
+        minimizeBtn.addEventListener('click', (e) => {
+            minimized = true;
+            setMinimized(minimized);
+            e.stopPropagation();
+        });
+        // Open chat when clicking the chat icon
+        chatIconImg.addEventListener('click', (e) => {
+            minimized = false;
+            setMinimized(minimized);
+            e.stopPropagation();
+            // Add welcome message 1 second after chat is opened, only if no messages yet
+            if (body.children.length === 0) {
+                setTimeout(() => {
+                    addMessage("Hello. I am PALMS assistant and here to help you.", false);
+                }, 1000);
+            }
+        });
+
+        // Utility to convert markdown bold (**text**) to HTML <b>text</b>
+        function markdownToHtml(text) {
+            return text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+        }
+
+        // Show demo popup
+        function showDemoPopup() {
+            console.log('showDemoPopup function called!'); // Debug log
+            console.log('Demo popup element:', demoPopup); // Debug log
+            demoPopup.style.display = 'flex';
+            console.log('Demo popup display set to flex'); // Debug log
+        }
+        function hideDemoPopup() {
+            demoPopup.style.display = 'none';
+            document.getElementById('demo-name').value = '';
+            document.getElementById('demo-email').value = '';
+        }
+
+        let optionsShownOnce = false;
+        // Add message to chat, with support for demo form bubble
+        function addMessage(text, isUser = false, isDemoForm = false, showOptions = false, lastUserQuestion = "") {
+            if (isDemoForm) {
+                const msg = document.createElement('div');
+                msg.className = 'chat-message bot';
+                msg.innerHTML = `
+                    <form id="demo-form-bubble" style="display:flex;flex-direction:column;gap:8px;">
+                        <input type="text" id="demo-name-bubble" placeholder="Name" style="padding:8px;border-radius:8px;border:1px solid #ccc;background:#fffcd8;" />
+                        <input type="email" id="demo-email-bubble" placeholder="Business Email" style="padding:8px;border-radius:8px;border:1px solid #ccc;background:#fffcd8;" />
+                        <button type="submit" style="background:#60a5fa;color:#fff;border:none;border-radius:8px;padding:10px 0;font-size:1rem;cursor:pointer;">Request Demo</button>
+                    </form>
+                `;
+                body.appendChild(msg);
+                body.scrollTop = body.scrollHeight;
+                // Handle form submission
+                msg.querySelector('#demo-form-bubble').addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const name = msg.querySelector('#demo-name-bubble').value.trim();
+                    const email = msg.querySelector('#demo-email-bubble').value.trim();
+                    if (!name || !email) {
+                        addMessage("Please enter both name and email.", false);
+                        return;
+                    }
+                    // Remove the form bubble after submission
+                    msg.remove();
+                    // Send to backend
+                    try {
+                        const response = await fetch('/save_lead', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name, email })
+                        });
+                        const result = await response.json();
+                        if (!result.success) {
+                            addMessage(result.message, false);
+                            if (result.message === "Please provide a business email address.") {
+                                // Show the demo form bubble again for retry after 1 second
+                                setTimeout(() => {
+                                    addMessage('', false, true);
+                                }, 1000);
+                            }
+                        } else {
+                            addMessage(result.message, false);
+                        }
+                    } catch (err) {
+                        addMessage("Error submitting demo request.", false);
+                    }
+                });
+                return;
+            }
+            const msg = document.createElement('div');
+            msg.className = 'chat-message' + (isUser ? ' user' : ' bot');
+            msg.innerHTML = isUser ? text : markdownToHtml(text);
+            body.appendChild(msg);
+            body.scrollTop = body.scrollHeight;
+            // Show options after first relevant bot response, with delay
+            if (showOptions && !optionsShownOnce) {
+                optionsShownOnce = true;
+                setTimeout(() => {
+                    // Add info text as a bot bubble
+                    addMessage('Does that answer your question? You can also ask another question by typing it in the chat.', false);
+                    // Button group
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.style.display = 'flex';
+                    optionsDiv.style.flexDirection = 'column';
+                    optionsDiv.style.gap = '8px';
+                    optionsDiv.style.marginTop = '10px';
+                    optionsDiv.style.width = '75%';
+                    optionsDiv.style.alignSelf = 'flex-start';
+                    // Button style
+                    const buttonStyle = {
+                        background: '#2F5D50', // Match bot chat bubble - Forest Tech Green
+                        color: '#fff', // Match bot text color - White
+                        border: 'none',
+                        borderRadius: '8px',
+                        padding: '10px 0',
+                        fontSize: '1rem',
+                        cursor: 'pointer',
+                        boxShadow: '0 1px 4px rgba(0,0,0,0.07)',
+                        marginBottom: '0',
+                        fontWeight: '600',
+                        letterSpacing: '0.5px',
+                        transition: 'background 0.2s'
+                    };
+                    // Button: Elaborate
+                    const btnElaborate = document.createElement('button');
+                    btnElaborate.textContent = 'Elaborate';
+                    Object.assign(btnElaborate.style, buttonStyle);
+                    btnElaborate.onclick = async function() {
+                        optionsDiv.remove();
+                        addMessage('Elaborate', true); // Show user bubble
+                        addMessage('Elaborating...', false);
+                        // Call backend to elaborate
+                        const response = await fetch('/chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ message: 'Elaborate on: ' + lastUserQuestion })
+                        });
+                        const data = await response.json();
+                        addMessage(data.response || 'Sorry, no elaboration available.', false);
+                    };
+                    // Button: Book a Demo
+                    const btnDemo = document.createElement('button');
+                    btnDemo.textContent = 'Book a Demo';
+                    Object.assign(btnDemo.style, buttonStyle);
+                    btnDemo.onclick = function() {
+                        optionsDiv.remove();
+                        addMessage('Book a Demo', true); // Show user bubble
+                        setTimeout(() => {
+                            addMessage('', false, true);
+                        }, 400);
+                    };
+                    // Button: Contact Us
+                    const btnHuman = document.createElement('button');
+                    btnHuman.textContent = 'Contact Us';
+                    Object.assign(btnHuman.style, buttonStyle);
+                    btnHuman.onclick = function() {
+                        optionsDiv.remove();
+                        addMessage('Contact Us', true); // Show user bubble
+                        window.open('https://www.onpalms.com/contact/', '_blank');
+                    };
+                    optionsDiv.appendChild(btnElaborate);
+                    optionsDiv.appendChild(btnDemo);
+                    optionsDiv.appendChild(btnHuman);
+                    body.appendChild(optionsDiv);
+                    body.scrollTop = body.scrollHeight;
+                }, 1500);
+            }
+        }
+
+        // Add typing bubble
+        function addTypingBubble() {
+            const typingBubble = document.createElement('div');
+            typingBubble.className = 'chat-message typing';
+            typingBubble.innerHTML = `<span class="typing-dots">
+                <span></span><span></span><span></span>
+            </span>`;
+            body.appendChild(typingBubble);
+            body.scrollTop = body.scrollHeight;
+            return typingBubble;
+        }
+
+        // Remove typing bubble
+        function removeTypingBubble() {
+            const typingBubble = body.querySelector('.chat-message.typing');
+            if (typingBubble) typingBubble.remove();
+        }
+
+        // Chatbot logic
+        document.getElementById('chatbot-input-area').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, true);
+            input.value = '';
+
+            // Add typing bubble
+            const typingBubble = addTypingBubble();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonErr) {
+                    removeTypingBubble();
+                    addMessage("Sorry, I'm experiencing a technical difficulty. Please try again or contact us directly at https://www.onpalms.com/contact/", false);
+                    return;
+                }
+                removeTypingBubble();
+                let botText = "";
+                if (data && typeof data === 'object' && typeof data.response === 'string' && data.response.trim().length > 0) {
+                    botText = data.response;
+                } else {
+                    console.error('Unexpected backend response:', data);
+                    botText = "Sorry, I couldn't find an answer to that. Please try rephrasing your question or ask something else.";
+                }
+                // Always show options after first relevant bot response if backend says so
+                addMessage(botText, false, false, data && data.show_options === true, message);
+                // Show demo popup when bot response includes the demo trigger
+                if (data && data.show_demo_popup === true) {
+                    setTimeout(() => {
+                        addMessage('', false, true);
+                    }, 1000);
+                }
+            } catch (err) {
+                removeTypingBubble();
+                addMessage("Sorry, I'm experiencing a technical difficulty. Please try again or contact us directly at https://www.onpalms.com/contact/", false);
+            }
+        });
+
+        // Hide demo popup after successful submission
+        demoSubmit.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('demo-name').value.trim();
+            const email = document.getElementById('demo-email').value.trim();
+            if (!name || !email) {
+                addMessage("Please enter both name and email.", false);
+                return;
+            }
+            hideDemoPopup();
+            // Send to backend
+            try {
+                const response = await fetch('/save_lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                const result = await response.json();
+                if (!result.success) {
+                    addMessage(result.message, false); // Show error from backend
+                    if (result.message === "Please provide a business email address.") {
+                        setTimeout(showDemoPopup, 400); // Show popup again
+                    }
+                } else {
+                    addMessage(result.message, false);
+                }
+            } catch (err) {
+                addMessage("Error submitting demo request.", false);
+            }
+        });
+
+        // Hide popup when clicking outside
+        document.addEventListener('mousedown', function(e) {
+            if (demoPopup.style.display === 'flex' && !demoPopup.contains(e.target)) {
+                hideDemoPopup();
+            }
+        });
+
+        // Ensure demo popup is hidden on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            hideDemoPopup();
+        });
+
+        // Add minimize button to demo popup
+        const demoPopupMinimizeBtn = document.createElement('button');
+        demoPopupMinimizeBtn.id = 'demo-popup-minimize';
+        demoPopupMinimizeBtn.title = 'Minimize';
+        demoPopupMinimizeBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="9" width="12" height="2" rx="1" fill="currentColor"/></svg>';
+        demoPopupMinimizeBtn.style.position = 'absolute';
+        demoPopupMinimizeBtn.style.top = '8px';
+        demoPopupMinimizeBtn.style.right = '8px';
+        demoPopupMinimizeBtn.style.background = 'none';
+        demoPopupMinimizeBtn.style.border = 'none';
+        demoPopupMinimizeBtn.style.cursor = 'pointer';
+        demoPopupMinimizeBtn.style.zIndex = '10001';
+        let demoPopupMinimized = false;
+        function minimizeDemoPopup() {
+            if (!demoPopupMinimized) {
+                demoPopup.style.height = '38px';
+                demoPopup.style.overflow = 'hidden';
+                demoPopupMinimizeBtn.title = 'Restore';
+                demoPopupMinimized = true;
+            } else {
+                demoPopup.style.height = '';
+                demoPopup.style.overflow = '';
+                demoPopupMinimizeBtn.title = 'Minimize';
+                demoPopupMinimized = false;
+            }
+        }
+        demoPopupMinimizeBtn.onclick = minimizeDemoPopup;
+        demoPopup.appendChild(demoPopupMinimizeBtn);
+
+        // Auto-open chatbot 3 seconds after page load
+        window.addEventListener('DOMContentLoaded', function() {
+            hideDemoPopup();
+            setTimeout(function() {
+                minimized = false;
+                setMinimized(minimized);
+                // Add welcome message if no messages yet
+                if (body.children.length === 0) {
+                    setTimeout(function() {
+                        addMessage("Hello. I am PALMS assistant and here to help you.", false);
+                    }, 1000);
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

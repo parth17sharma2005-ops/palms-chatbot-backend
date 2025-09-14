@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PALMS™ Chatbot Widget - WordPress Integration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2F5D50;
+        }
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #3A80BA;
+            border-radius: 5px;
+        }
+        .code-block {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            overflow-x: auto;
+            border: 1px solid #ddd;
+        }
+        .important {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 PALMS™ Chatbot Widget - WordPress Deployment Guide</h1>
+        
+        <div class="important">
+            <strong>⚠️ Important:</strong> This guide will help you replace your existing chatbot with the PALMS™ chatbot widget on your WordPress site.
+        </div>
+
+        <h2>📋 Prerequisites</h2>
+        <ul>
+            <li>WordPress admin access</li>
+            <li>Ability to upload files to your web hosting</li>
+            <li>Basic understanding of WordPress customization</li>
+            <li>A hosting server for your Flask backend</li>
+        </ul>
+
+        <h2>🔧 Phase 1: Backend Deployment</h2>
+        
+        <div class="step">
+            <h3>Step 1: Choose a Hosting Provider for Your Backend</h3>
+            <p><strong>Recommended options:</strong></p>
+            <ul>
+                <li><strong>Heroku</strong> - Easy deployment, free tier available</li>
+                <li><strong>DigitalOcean App Platform</strong> - $5/month, reliable</li>
+                <li><strong>Railway</strong> - Modern alternative to Heroku</li>
+                <li><strong>AWS EC2</strong> - More control but requires setup</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Deploy Your Flask Backend</h3>
+            <p>We'll use Heroku as an example:</p>
+            
+            <h4>A. Install Heroku CLI and login</h4>
+            <div class="code-block">
+# Install Heroku CLI (macOS)
+brew tap heroku/brew && brew install heroku
+
+# Login to Heroku
+heroku login
+            </div>
+
+            <h4>B. Prepare your Flask app for deployment</h4>
+            <p>Create these files in your project root:</p>
+            
+            <p><strong>Procfile:</strong></p>
+            <div class="code-block">web: gunicorn app:app</div>
+            
+            <p><strong>runtime.txt:</strong></p>
+            <div class="code-block">python-3.11.0</div>
+            
+            <p><strong>Add gunicorn to requirements.txt:</strong></p>
+            <div class="code-block">gunicorn==20.1.0</div>
+
+            <h4>C. Deploy to Heroku</h4>
+            <div class="code-block">
+# Initialize git repository
+git init
+git add .
+git commit -m "Initial commit"
+
+# Create Heroku app
+heroku create your-palms-chatbot-api
+
+# Set environment variables
+heroku config:set OPENAI_API_KEY=your_openai_api_key_here
+
+# Deploy
+git push heroku main
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Configure CORS for WordPress Integration</h3>
+            <p>Add CORS support to your Flask app to allow WordPress to communicate with it:</p>
+            <div class="code-block">
+# Add to your app.py
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app, origins=["https://your-wordpress-site.com"])
+            </div>
+            <p>Don't forget to add <code>flask-cors</code> to requirements.txt</p>
+        </div>
+
+        <h2>🌐 Phase 2: Frontend Widget Integration</h2>
+
+        <div class="step">
+            <h3>Step 4: Upload Widget Files to WordPress</h3>
+            
+            <h4>Option A: Upload via FTP/File Manager</h4>
+            <ol>
+                <li>Upload <code>palms-chatbot.css</code> to <code>/wp-content/themes/your-theme/assets/css/</code></li>
+                <li>Upload <code>palms-chatbot.js</code> to <code>/wp-content/themes/your-theme/assets/js/</code></li>
+            </ol>
+
+            <h4>Option B: Upload via WordPress Media Library</h4>
+            <ol>
+                <li>Go to WordPress Admin → Media → Add New</li>
+                <li>Upload both CSS and JS files</li>
+                <li>Note the file URLs for later use</li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 5: Remove Existing Chatbot</h3>
+            <p>First, identify and remove your current chatbot:</p>
+            
+            <h4>Common locations to check:</h4>
+            <ul>
+                <li><strong>Plugins</strong> - Deactivate any chatbot plugins</li>
+                <li><strong>Theme Customizer</strong> - Remove chatbot code from Additional CSS or Custom Scripts</li>
+                <li><strong>Footer.php</strong> - Remove chatbot embed codes</li>
+                <li><strong>Widgets</strong> - Remove chatbot widgets from sidebars</li>
+                <li><strong>Page Builders</strong> - Remove chatbot elements from Elementor/Gutenberg/etc.</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3>Step 6: Install PALMS™ Chatbot Widget</h3>
+            
+            <h4>Method 1: Add to functions.php (Recommended)</h4>
+            <p>Add this code to your theme's <code>functions.php</code> file:</p>
+            
+            <div class="code-block">
+function enqueue_palms_chatbot() {
+    // Only load on frontend
+    if (!is_admin()) {
+        // Enqueue CSS
+        wp_enqueue_style(
+            'palms-chatbot-css', 
+            get_template_directory_uri() . '/assets/css/palms-chatbot.css',
+            array(),
+            '1.0.0'
+        );
+        
+        // Enqueue JavaScript
+        wp_enqueue_script(
+            'palms-chatbot-js', 
+            get_template_directory_uri() . '/assets/js/palms-chatbot.js',
+            array(),
+            '1.0.0',
+            true
+        );
+        
+        // Pass configuration to JavaScript
+        wp_localize_script('palms-chatbot-js', 'palmsChatbotConfig', array(
+            'apiUrl' => 'https://your-palms-chatbot-api.herokuapp.com',
+            'logoUrl' => 'https://www.onpalms.com/wp-content/uploads/2023/01/onpalms_logo.png'
+        ));
+    }
+}
+add_action('wp_enqueue_scripts', 'enqueue_palms_chatbot');
+            </div>
+
+            <h4>Method 2: Direct HTML Integration</h4>
+            <p>Add this code to your theme's <code>footer.php</code> before <code>&lt;/body&gt;</code>:</p>
+            
+            <div class="code-block">
+&lt;!-- PALMS Chatbot Widget --&gt;
+&lt;link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/assets/css/palms-chatbot.css"&gt;
+&lt;script src="<?php echo get_template_directory_uri(); ?>/assets/js/palms-chatbot.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove existing chatbots
+    PalmsChatbotWidget.removeExistingChatbots();
+    
+    // Initialize PALMS chatbot
+    window.palmsChatbot = new PalmsChatbotWidget({
+        apiUrl: 'https://your-palms-chatbot-api.herokuapp.com',
+        logoUrl: 'https://www.onpalms.com/wp-content/uploads/2023/01/onpalms_logo.png',
+        autoOpen: true,
+        autoOpenDelay: 3000
+    });
+});
+&lt;/script&gt;
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Step 7: Update Configuration</h3>
+            <p>Edit the <code>palms-chatbot.js</code> file and update the configuration:</p>
+            
+            <div class="code-block">
+// Find this line in palms-chatbot.js and update:
+apiUrl: 'https://YOUR-ACTUAL-HEROKU-APP-NAME.herokuapp.com',
+
+// Example:
+apiUrl: 'https://palms-chatbot-api-2024.herokuapp.com',
+            </div>
+        </div>
+
+        <h2>🧪 Phase 3: Testing & Verification</h2>
+
+        <div class="step">
+            <h3>Step 8: Test the Integration</h3>
+            <ol>
+                <li><strong>Clear all caches</strong> (WordPress cache, CDN cache, browser cache)</li>
+                <li><strong>Test in incognito/private mode</strong> to ensure clean testing</li>
+                <li><strong>Check different devices:</strong> Desktop, tablet, mobile</li>
+                <li><strong>Verify functionality:</strong>
+                    <ul>
+                        <li>Widget appears in bottom-right corner</li>
+                        <li>Clicking opens/closes the chatbot</li>
+                        <li>Chat messages work</li>
+                        <li>Demo form submissions work</li>
+                        <li>No console errors</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 9: Monitor Performance</h3>
+            <ul>
+                <li><strong>Check server logs</strong> for any API errors</li>
+                <li><strong>Monitor response times</strong> - should be under 2-3 seconds</li>
+                <li><strong>Test lead submissions</strong> - check your leads.csv file</li>
+                <li><strong>Verify CORS</strong> - ensure no cross-origin errors</li>
+            </ul>
+        </div>
+
+        <h2>🔧 Troubleshooting</h2>
+
+        <div class="important">
+            <h3>Common Issues & Solutions:</h3>
+            
+            <p><strong>1. Chatbot doesn't appear:</strong></p>
+            <ul>
+                <li>Check browser console for JavaScript errors</li>
+                <li>Verify file paths in functions.php</li>
+                <li>Clear WordPress cache</li>
+                <li>Check if files uploaded correctly</li>
+            </ul>
+
+            <p><strong>2. Chat messages don't work:</strong></p>
+            <ul>
+                <li>Verify API URL is correct</li>
+                <li>Check CORS configuration</li>
+                <li>Ensure Flask app is running</li>
+                <li>Check OpenAI API key is set</li>
+            </ul>
+
+            <p><strong>3. Old chatbot still appears:</strong></p>
+            <ul>
+                <li>Clear all caches</li>
+                <li>Check for remaining chatbot code</li>
+                <li>Disable chatbot plugins</li>
+                <li>Look for iframe embeds</li>
+            </ul>
+        </div>
+
+        <div class="success">
+            <h3>✅ Success Checklist:</h3>
+            <ul>
+                <li>□ Flask backend deployed and running</li>
+                <li>□ Environment variables set (OpenAI API key)</li>
+                <li>□ CORS configured properly</li>
+                <li>□ Old chatbot removed completely</li>
+                <li>□ Widget files uploaded to WordPress</li>
+                <li>□ Configuration updated with correct API URL</li>
+                <li>□ Chatbot appears and functions correctly</li>
+                <li>□ Demo form submissions work</li>
+                <li>□ Tested on multiple devices</li>
+            </ul>
+        </div>
+
+        <h2>📞 Next Steps</h2>
+        <p>Once everything is working:</p>
+        <ol>
+            <li><strong>Monitor usage</strong> - Check your leads.csv for new submissions</li>
+            <li><strong>Customize appearance</strong> - Adjust colors/styling if needed</li>
+            <li><strong>A/B test</strong> - Try different welcome messages</li>
+            <li><strong>Analytics</strong> - Consider adding tracking for chatbot interactions</li>
+        </ol>
+
+        <div class="important">
+            <p><strong>Need Help?</strong> If you encounter issues during deployment, gather these details:</p>
+            <ul>
+                <li>WordPress version and theme name</li>
+                <li>Browser console errors (F12 → Console)</li>
+                <li>Server error logs</li>
+                <li>Screenshot of the issue</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

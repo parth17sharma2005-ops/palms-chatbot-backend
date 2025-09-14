@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PALMS Features</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <header><h1>Key Features</h1></header>
+    <main>
+        <ul>
+            <li>Real-time inventory tracking</li>
+            <li>Barcode & RFID support</li>
+            <li>Automated order picking</li>
+            <li>Analytics dashboard</li>
+            <li>Easy ERP integrations</li>
+        </ul>
+    </main>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const widget = document.getElementById('chatbot-widget');
+            const body = document.getElementById('chatbot-body');
+            if (widget && body) {
+                setTimeout(function() {
+                    if (widget.classList.contains('minimized')) {
+                        document.getElementById('chat-icon-svg').click();
+                    }
+                    const msg = document.createElement('div');
+                    msg.className = 'chat-message bot';
+                    msg.innerHTML = "Exploring our features? Ask me how PALMS can help!";
+                    body.appendChild(msg);
+                    body.scrollTop = body.scrollHeight;
+                }, 1200);
+            }
+        });
+    </script>
+</body>
+</html>

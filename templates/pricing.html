@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PALMS Pricing</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <header><h1>Pricing Plans</h1></header>
+    <main>
+        <ul>
+            <li>Starter: $99/month – Up to 2 warehouses</li>
+            <li>Professional: $299/month – Up to 10 warehouses</li>
+            <li>Enterprise: Custom pricing – Unlimited warehouses</li>
+        </ul>
+    </main>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const widget = document.getElementById('chatbot-widget');
+            const body = document.getElementById('chatbot-body');
+            if (widget && body) {
+                setTimeout(function() {
+                    if (widget.classList.contains('minimized')) {
+                        document.getElementById('chat-icon-svg').click();
+                    }
+                    const msg = document.createElement('div');
+                    msg.className = 'chat-message bot';
+                    msg.innerHTML = "Looking at pricing? I can help you choose a plan!";
+                    body.appendChild(msg);
+                    body.scrollTop = body.scrollHeight;
+                }, 1200);
+            }
+        });
+    </script>
+</body>
+</html>

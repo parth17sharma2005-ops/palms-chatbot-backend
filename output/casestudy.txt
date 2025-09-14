@@ -1,0 +1,13 @@
+Products 
+
+Palms offers 8 products in total:
+1. warehouse management system
+2. 3PL
+3. supplier and customer portal
+4. warehouse control system
+5. barcode scanning system
+6. analytics
+7. light systems
+8. cold storage management system
+
+To schedule a demo, book it at : https://www.onpalms.com/wms/

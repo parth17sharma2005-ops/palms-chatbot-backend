@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: palms-chatbot-enhanced
+    env: python
+    region: oregon
+    buildCommand: |
+      pip install --upgrade pip
+      pip install --no-cache-dir -r requirements.txt --timeout=1000 --retries=5
+    startCommand: gunicorn app_enhanced:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --max-requests 1000
+    plan: free
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHONUNBUFFERED
+        value: "1"
